@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jardín de 20 Rosas · "Eres" de Café Tacvba</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; user-select:none; }
+
+    body {
+      background: linear-gradient(160deg, #1a3a0a 0%, #2d5a14 40%, #1f4a10 100%);
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    .page {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2.5rem 1.5rem 7rem;
+    }
+
+    .title {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .title h1 {
+      font-size: 2.2rem;
+      font-weight: 600;
+      color: #ffe0e8;
+      letter-spacing: 0.5px;
+      text-shadow: 0 2px 16px rgba(0,0,0,0.6);
+    }
+
+    .title p {
+      color: #b8d4a0;
+      font-size: 0.95rem;
+      margin-top: 0.5rem;
+      letter-spacing: 2px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 1.8rem;
+      max-width: 1100px;
+      width: 100%;
+    }
+
+    .rose-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,200,200,0.15);
+      border-radius: 24px;
+      padding: 1.4rem 0.8rem 1rem;
+      cursor: pointer;
+      transition: transform 0.3s cubic-bezier(.2,.9,.4,1.2), background 0.3s, box-shadow 0.3s;
+    }
+
+    .rose-card:hover {
+      transform: translateY(-10px) scale(1.04);
+      background: rgba(255,255,255,0.12);
+      box-shadow: 0 24px 48px rgba(0,0,0,0.45);
+    }
+
+    .rose-card:active { transform: scale(0.97); }
+
+    .rose-svg { width: 120px; height: 140px; }
+
+    .rose-label {
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: #ffc0c8;
+      letter-spacing: 1.5px;
+      font-weight: 500;
+    }
+
+    /* Toast de mensajes */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(10,5,5,0.93);
+      color: #ffe8f0;
+      padding: 0.7rem 2rem;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      pointer-events: none;
+      z-index: 100;
+      border: 1px solid rgba(255,150,150,0.3);
+      white-space: nowrap;
+      transition: opacity 0.4s;
+      letter-spacing: 0.3px;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    /* Botón de música */
+    .play-btn {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      width: 68px;
+      height: 68px;
+      background: radial-gradient(circle at 35% 30%, #ff9ab5, #c93060);
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      z-index: 200;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.45), 0 0 0 5px rgba(255,200,200,0.2);
+      animation: bob 3s ease-in-out infinite;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .play-btn:hover {
+      transform: scale(1.12);
+      box-shadow: 0 14px 36px rgba(0,0,0,0.55), 0 0 0 7px rgba(255,200,200,0.3);
+    }
+
+    .play-icon {
+      width: 0; height: 0;
+      border-left: 22px solid white;
+      border-top: 13px solid transparent;
+      border-bottom: 13px solid transparent;
+      margin-left: 6px;
+    }
+
+    .pause-bars { display: flex; gap: 6px; }
+    .pause-bars span { width: 5px; height: 22px; background: white; border-radius: 4px; display: block; }
+
+    @keyframes bob {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-8px); }
+    }
+
+    /* Info de canción actual */
+    .song-info {
+      position: fixed;
+      bottom: 36px;
+      right: 108px;
+      background: rgba(10,5,5,0.88);
+      color: #ffe8f0;
+      padding: 0.45rem 1.1rem;
+      border-radius: 50px;
+      font-size: 0.78rem;
+      border: 1px solid rgba(255,150,150,0.25);
+      pointer-events: none;
+      z-index: 199;
+      max-width: 200px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+    .song-info.visible { opacity: 1; }
+
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 1.2rem; }
+      .rose-svg { width: 95px; height: 110px; }
+      .title h1 { font-size: 1.6rem; }
+      .toast { font-size: 0.78rem; white-space: normal; }
+      .play-btn { width: 56px; height: 56px; bottom: 20px; right: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page">
+  <div class="title">
+    <h1>🌹 Jardín de 20 Rosas 🌹</h1>
+    <p>✦ "Eres" — Café Tacvba ✦</p>
+  </div>
+  <div class="grid" id="garden"></div>
+</div>
+
+<div class="toast" id="toast">Toca cualquier rosa para sentir su mensaje 🌸</div>
+
+<button class="play-btn" id="playBtn" title="Reproducir música">
+  <div id="btnIcon" class="play-icon"></div>
+</button>
+
+<div class="song-info" id="songInfo"></div>
+
+<audio id="player" preload="auto"></audio>
+
+<script>
+(function () {
+
+  const messages = [
+    "🌹 Eres la melodía que no puedo olvidar",
+    "🌸 Cada pétalo es un latido por ti",
+    "🍃 Tu presencia es primavera",
+    "🎵 Eres mi canción favorita",
+    "💕 20 rosas, 20 razones para sonreír",
+    "🌷 Como esta flor, tú no necesitas adornos",
+    "✨ Tu alma huele a jardín en la mañana",
+    "🕊️ Eres la calma en medio del ruido",
+    "🌺 Fragancia que se queda en la memoria",
+    "💖 Tú eres el verso más bonito",
+    "🌹 Esta rosa late porque tú existes",
+    "🌅 Tu risa es el rocío de la mañana",
+    "🎶 Eres, simplemente eres",
+    "🌿 Un jardín completo en una sola mirada",
+    "☀️ Tu luz ilumina hasta las raíces",
+    "💫 Pétalos de código, corazón de verdad",
+    "🏡 Eres el lugar al que siempre quiero volver",
+    "🌹 Como la rosa: fuerte y delicada a la vez",
+    "🍃 Tu esencia no se puede describir, solo sentir",
+    "💝 Rosa #20: la más especial — exactamente como tú"
+  ];
+
+  // ─── Generador de SVG realista ───────────────────────────────────────────
+  function createRoseSVG(i) {
+    const hue  = 340 + (i % 5) * 4;
+    const sat  = 75  + (i % 3) * 5;
+    const pLight = `hsl(${hue},${sat}%,76%)`;
+    const pMid   = `hsl(${hue},${sat}%,60%)`;
+    const pDark  = `hsl(${hue},${sat}%,44%)`;
+    const pDeep  = `hsl(${hue},${sat}%,30%)`;
+    const cLight = `hsl(20,80%,65%)`;
+    const cDark  = `hsl(20,75%,38%)`;
+    const sLight = `hsl(110,45%,42%)`;
+    const sDark  = `hsl(110,50%,28%)`;
+    const id = `r${i}`;
+
+    // Pequeñas variaciones de gota de rocío por rosa
+    const dewX = 43 + (i % 5) * 4;
+    const dewY = 70 + (i % 3) * 3;
+
+    return `
+<svg class="rose-svg" viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <!-- Gradiente pétalos exterior -->
+  <radialGradient id="pg${id}" cx="38%" cy="32%" r="68%">
+    <stop offset="0%"   stop-color="${pLight}"/>
+    <stop offset="55%"  stop-color="${pMid}"/>
+    <stop offset="100%" stop-color="${pDark}"/>
+  </radialGradient>
+  <!-- Gradiente pétalos interior -->
+  <radialGradient id="pi${id}" cx="45%" cy="38%" r="60%">
+    <stop offset="0%"   stop-color="${pLight}"/>
+    <stop offset="65%"  stop-color="${pMid}"/>
+    <stop offset="100%" stop-color="${pDeep}"/>
+  </radialGradient>
+  <!-- Gradiente centro -->
+  <radialGradient id="cg${id}" cx="40%" cy="35%" r="62%">
+    <stop offset="0%"   stop-color="${cLight}"/>
+    <stop offset="100%" stop-color="${cDark}"/>
+  </radialGradient>
+  <!-- Gradiente tallo/hojas -->
+  <radialGradient id="sg${id}" cx="30%" cy="28%" r="72%">
+    <stop offset="0%"   stop-color="${sLight}"/>
+    <stop offset="100%" stop-color="${sDark}"/>
+  </radialGradient>
+  <!-- Filtro blur para reflejos -->
+  <filter id="bl${id}"><feGaussianBlur stdDeviation="1.4"/></filter>
+</defs>
+
+<!-- ── Tallo ── -->
+<path d="M60,102 C58,114 56,124 54,142"
+      stroke="url(#sg${id})" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+
+<!-- ── Hoja izquierda ── -->
+<g transform="rotate(-28,54,120)">
+  <ellipse cx="44" cy="120" rx="15" ry="7.5" fill="url(#sg${id})" opacity="0.95"/>
+  <!-- venas -->
+  <path d="M44,113 L44,127" stroke="${sDark}" stroke-width="0.6" fill="none" opacity="0.55"/>
+  <path d="M38,116 L44,113" stroke="${sDark}" stroke-width="0.4" fill="none" opacity="0.45"/>
+  <path d="M38,122 L44,120" stroke="${sDark}" stroke-width="0.4" fill="none" opacity="0.45"/>
+</g>
+
+<!-- ── Hoja derecha ── -->
+<g transform="rotate(30,66,113)">
+  <ellipse cx="76" cy="113" rx="15" ry="7.5" fill="url(#sg${id})" opacity="0.9"/>
+  <path d="M76,106 L76,120" stroke="${sDark}" stroke-width="0.6" fill="none" opacity="0.55"/>
+  <path d="M82,109 L76,106" stroke="${sDark}" stroke-width="0.4" fill="none" opacity="0.45"/>
+  <path d="M82,115 L76,113" stroke="${sDark}" stroke-width="0.4" fill="none" opacity="0.45"/>
+</g>
+
+<!-- ── Sépalos ── -->
+<path d="M60,102 C51,93 45,88 43,81 C49,86 55,92 60,98" fill="${sLight}" opacity="0.85"/>
+<path d="M60,102 C69,93 75,88 77,81 C71,86 65,92 60,98" fill="${sLight}" opacity="0.85"/>
+<path d="M60,102 C60,89 56,82 54,75 C58,83 60,90 60,98" fill="${sDark}" opacity="0.7"/>
+
+<!-- ══ PÉTALOS — Capa trasera (más oscuros) ══ -->
+<ellipse cx="37" cy="68" rx="20" ry="26" fill="${pDark}" opacity="0.82" transform="rotate(-32,37,68)"/>
+<ellipse cx="83" cy="68" rx="20" ry="26" fill="${pDark}" opacity="0.82" transform="rotate(32,83,68)"/>
+<ellipse cx="60" cy="50" rx="19" ry="25" fill="${pMid}"  opacity="0.88" transform="rotate(0,60,50)"/>
+<ellipse cx="29" cy="79" rx="18" ry="22" fill="${pDark}" opacity="0.78" transform="rotate(-52,29,79)"/>
+<ellipse cx="91" cy="79" rx="18" ry="22" fill="${pDark}" opacity="0.78" transform="rotate(52,91,79)"/>
+
+<!-- ══ PÉTALOS — Capa media ══ -->
+<ellipse cx="44" cy="76" rx="17" ry="23" fill="url(#pg${id})" opacity="0.96" transform="rotate(-18,44,76)"/>
+<ellipse cx="76" cy="76" rx="17" ry="23" fill="url(#pg${id})" opacity="0.96" transform="rotate(18,76,76)"/>
+<ellipse cx="60" cy="63" rx="16" ry="23" fill="url(#pg${id})" opacity="0.96"/>
+<ellipse cx="35" cy="85" rx="16" ry="21" fill="url(#pg${id})" opacity="0.92" transform="rotate(-44,35,85)"/>
+<ellipse cx="85" cy="85" rx="16" ry="21" fill="url(#pg${id})" opacity="0.92" transform="rotate(44,85,85)"/>
+
+<!-- ══ PÉTALOS — Capa frontal (más claros, reflejos) ══ -->
+<ellipse cx="48" cy="80" rx="14" ry="19" fill="url(#pi${id})" transform="rotate(-8,48,80)"/>
+<ellipse cx="72" cy="80" rx="14" ry="19" fill="url(#pi${id})" transform="rotate(8,72,80)"/>
+<ellipse cx="60" cy="73" rx="13" ry="18" fill="url(#pi${id})"/>
+<ellipse cx="41" cy="87" rx="13" ry="17" fill="url(#pi${id})" transform="rotate(-30,41,87)"/>
+<ellipse cx="79" cy="87" rx="13" ry="17" fill="url(#pi${id})" transform="rotate(30,79,87)"/>
+
+<!-- ══ Pétalos enrollados centrales ══ -->
+<path d="M60,79 C53,72 49,80 51,87 C54,91 60,89 60,83" fill="${pMid}" opacity="0.97"/>
+<path d="M60,79 C67,72 71,80 69,87 C66,91 60,89 60,83" fill="${pMid}" opacity="0.97"/>
+<path d="M55,74 C52,67 57,65 60,70 C63,65 68,67 65,74 C63,79 57,79 55,74" fill="${pLight}" opacity="0.92"/>
+
+<!-- Venas de pétalos -->
+<path d="M43,62 Q47,73 45,85" stroke="${pDeep}" stroke-width="0.5" fill="none" opacity="0.3"/>
+<path d="M77,62 Q73,73 75,85" stroke="${pDeep}" stroke-width="0.5" fill="none" opacity="0.3"/>
+<path d="M60,51 Q60,65 60,75"  stroke="${pDeep}" stroke-width="0.5" fill="none" opacity="0.25"/>
+<path d="M35,76 Q42,80 44,88"  stroke="${pDeep}" stroke-width="0.4" fill="none" opacity="0.2"/>
+<path d="M85,76 Q78,80 76,88"  stroke="${pDeep}" stroke-width="0.4" fill="none" opacity="0.2"/>
+
+<!-- ══ Centro de la rosa ══ -->
+<circle cx="60" cy="80" r="13" fill="url(#cg${id})"/>
+<circle cx="60" cy="80" r="9.5" fill="${cDark}" opacity="0.45"/>
+<!-- Estambres -->
+<circle cx="56" cy="76" r="2"   fill="#ffe090" opacity="0.92"/>
+<circle cx="64" cy="76" r="2"   fill="#ffe090" opacity="0.92"/>
+<circle cx="60" cy="73" r="1.8" fill="#ffd070" opacity="0.88"/>
+<circle cx="56.5" cy="81" r="1.6" fill="#ffc860" opacity="0.82"/>
+<circle cx="63.5" cy="81" r="1.6" fill="#ffc860" opacity="0.82"/>
+<circle cx="60"   cy="84" r="1.4" fill="#ffb850" opacity="0.78"/>
+<circle cx="53"   cy="79" r="1.3" fill="#ffcf70" opacity="0.7"/>
+<circle cx="67"   cy="79" r="1.3" fill="#ffcf70" opacity="0.7"/>
+
+<!-- Reflejos de luz sobre pétalos -->
+<ellipse cx="49" cy="67" rx="5" ry="9"  fill="white" opacity="0.11" transform="rotate(-14,49,67)" filter="url(#bl${id})"/>
+<ellipse cx="71" cy="67" rx="5" ry="9"  fill="white" opacity="0.09" transform="rotate(14,71,67)"  filter="url(#bl${id})"/>
+<ellipse cx="60" cy="57" rx="4" ry="7.5" fill="white" opacity="0.13" filter="url(#bl${id})"/>
+<ellipse cx="36" cy="82" rx="4" ry="7"  fill="white" opacity="0.08" transform="rotate(-40,36,82)" filter="url(#bl${id})"/>
+<ellipse cx="84" cy="82" rx="4" ry="7"  fill="white" opacity="0.08" transform="rotate(40,84,82)"  filter="url(#bl${id})"/>
+
+<!-- ── Gota de rocío ── -->
+<ellipse cx="${dewX}"   cy="${dewY}"   rx="2.8" ry="3.4" fill="white" opacity="0.32" transform="rotate(-10,${dewX},${dewY})"/>
+<ellipse cx="${dewX-0.5}" cy="${dewY-1}" rx="1.1" ry="1.3" fill="white" opacity="0.72"/>
+<ellipse cx="${dewX+0.8}" cy="${dewY+1}" rx="0.7" ry="0.8" fill="white" opacity="0.4"/>
+</svg>`;
+  }
+
+  // ─── Crear las 20 tarjetas ────────────────────────────────────────────────
+  const garden = document.getElementById('garden');
+  const toast  = document.getElementById('toast');
+  let toastTimer;
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.style.opacity = '1';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast.style.opacity = '0.6'; }, 3500);
+  }
+
+  for (let i = 0; i < 20; i++) {
+    const card = document.createElement('div');
+    card.className = 'rose-card';
+    card.innerHTML = createRoseSVG(i) + `<div class="rose-label">Rosa #${i + 1}</div>`;
+    card.addEventListener('click', () => showToast(messages[i]));
+    garden.appendChild(card);
+  }
+
+  // ─── Reproductor local — 2 canciones en secuencia ───────────────────────
+  const playlist = [
+    { file: 'acaríciame.mp3', label: '🎵 Acaríciame' },
+    { file: 'eres.mp3',       label: '🎵 Eres — Café Tacvba' }
+  ];
+
+  let currentTrack = 0;
+
+  const audio    = document.getElementById('player');
+  const btn      = document.getElementById('playBtn');
+  const icon     = document.getElementById('btnIcon');
+  const songInfo = document.getElementById('songInfo');
+
+  function setIcon(playing) {
+    icon.innerHTML = playing
+      ? '<div class="pause-bars"><span></span><span></span></div>'
+      : '<div class="play-icon"></div>';
+  }
+
+  function showSongInfo(label) {
+    songInfo.textContent = label;
+    songInfo.classList.add('visible');
+    clearTimeout(songInfo._timer);
+    songInfo._timer = setTimeout(() => songInfo.classList.remove('visible'), 3500);
+  }
+
+  function loadTrack(index) {
+    currentTrack = index % playlist.length;
+    audio.src = playlist[currentTrack].file;
+    audio.load();
+  }
+
+  function playTrack(index) {
+    loadTrack(index);
+    audio.play().then(() => {
+      setIcon(true);
+      showSongInfo(playlist[currentTrack].label);
+    }).catch(() => {
+      showToast('⚠️ No se encontró el archivo — verifica que esté en la misma carpeta');
+      setIcon(false);
+    });
+  }
+
+  // Al terminar una canción, pasa a la siguiente
+  audio.addEventListener('ended', () => {
+    playTrack(currentTrack + 1);
+  });
+
+  audio.addEventListener('pause', () => setIcon(false));
+  audio.addEventListener('play',  () => setIcon(true));
+
+  btn.addEventListener('click', () => {
+    if (audio.src && !audio.paused) {
+      audio.pause();
+    } else if (audio.src && audio.paused) {
+      audio.play();
+      showSongInfo(playlist[currentTrack].label);
+    } else {
+      playTrack(0);
+    }
+  });
+
+  // Cargar la primera canción lista para reproducir
+  loadTrack(0);
+
+  // Mensaje de bienvenida inicial
+  setTimeout(() => showToast('🌹 Toca una rosa — pulsa el botón rosa para la música 🎵'), 800);
+
+})();
+</script>
+</body>
+</html>
